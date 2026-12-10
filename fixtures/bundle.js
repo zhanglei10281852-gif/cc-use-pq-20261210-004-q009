@@ -11,15 +11,14 @@ function address(value) {
   return BigInt('0x' + value);
 }
 
-export function nativeEvents(executable) {
-  const stdout = execFileSync(executable, [], { encoding: 'utf8', timeout: 5000 });
+export function parseSimulatorOutput(stdout) {
   const [identity, ...records] = stdout.trim().split('\n');
   const [header, id] = identity.split(' ');
   if (header !== 'P' || !Number.isSafeInteger(Number(id))) {
     throw new Error('模拟控制器未报告进程身份');
   }
   const pid = Number(id);
-  return records.map((record, index) => {
+  const events = records.map((record, index) => {
     const [tag, tick, ...values] = record.split(' ');
     const base = { sequence: index + 1, tick: BigInt(tick), pid };
     if (tag === 'M' && values.length === 3) {
@@ -37,6 +36,16 @@ export function nativeEvents(executable) {
     }
     throw new Error('模拟控制器事件格式无效');
   });
+  return { pid, events };
+}
+
+export function runSimulator(executable) {
+  const stdout = execFileSync(executable, [], { encoding: 'utf8', timeout: 5000 });
+  return parseSimulatorOutput(stdout);
+}
+
+export function nativeEvents(executable) {
+  return runSimulator(executable).events;
 }
 
 export async function buildController(directory) {

@@ -117,6 +117,13 @@ export class CaseStore {
     return (await this.#load(caseId)).summary();
   }
 
+  // Seal the fully reviewed case into the same handover envelope used by
+  // `export`; side credentials wrap this envelope with the side/device
+  // attestation so each side can be issued and verified independently.
+  async sealCase(caseId) {
+    return sealHandover(await this.#load(caseId));
+  }
+
   async decide(caseId, expectedRevision, request) {
     const review = await this.#load(caseId);
     const { entry, repeated } = review.propose(request, expectedRevision);

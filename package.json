@@ -8,6 +8,7 @@
     "start": "node src/cli.js",
     "test": "node --test",
     "build": "node scripts/check.js",
-    "acceptance": "node fixtures/rehearse.js"
+    "acceptance": "node fixtures/rehearse.js && node fixtures/joint-rehearse.js",
+    "acceptance:joint": "node fixtures/joint-rehearse.js"
   }
 }
